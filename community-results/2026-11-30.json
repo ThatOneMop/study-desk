@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "week": "2026-11-30",
+  "week_end": "2026-12-06",
+  "timezone": "Australia/Sydney",
+  "window": {
+    "start_inclusive": "2026-11-29T13:00:00Z",
+    "end_exclusive": "2026-12-06T13:00:00Z"
+  },
+  "status": "completed_no_winners",
+  "repository": "ThatOneMop/study-desk",
+  "reviewed_commit": "05a0f6888d78dcd603d943696975865a0c0e5ff8",
+  "issue_ids": [],
+  "requests": [],
+  "eligible_vote_count": 0,
+  "winners": [],
+  "additions": [],
+  "upstream_commit": null,
+  "upstream_licence": null,
+  "integration_commit": null,
+  "integration_status": "not_applicable_no_voted_requests",
+  "audit": {
+    "issues_pages_fetched": 2,
+    "issues_page_size": 100,
+    "items_per_page": [
+      100,
+      26
+    ],
+    "items_returned": 126,
+    "pull_requests_excluded": 125,
+    "matching_requests": 0,
+    "reaction_pages_fetched": 0,
+    "reaction_note": "No matching request issues; no reaction pages to fetch.",
+    "prior_result_records": 6,
+    "catalogue_entries": 37,
+    "ranking": "Unique voter IDs per duplicate-grouped game; +1 created within the window only; votes descending, earliest request creation, then issue number.",
+    "title_prefix": "[Game request 2026-11-30]"
+  },
+  "pages": {
+    "run_id": 46329972514,
+    "url": "https://github.com/ThatOneMop/study-desk/actions/runs/46329972514",
+    "status": "failure",
+    "scope": "Latest completed Pages run for reviewed_commit before this results-only commit.",
+    "asset_checks": "passed",
+    "failed_step": "Verify game routes and local assets",
+    "error": "tests/selected-indie.py: AssertionError: catalog.js and catalog.json differ",
+    "resolution": "Reconcile catalog.js and catalog.json, preserving intended catalogue entries, then rerun Pages."
+  }
+}
