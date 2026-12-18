@@ -12,7 +12,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 KEEP = {
-    "gummy-bay", "autumn-drift", "little-lake", "lost-found", "moon-salvage", "tiny-wilds", "forge-arena",
+    "gummy-bay", "bloodbound-story", "autumn-drift", "little-lake", "lost-found", "moon-salvage", "tiny-wilds", "forge-arena",
     "roof-runner", "ashwake", "winterfold", "spanwright", "creekhold", "lanewright", "harvest-protocol",
     "orbital-surveyor", "pocket-golf-nine", "lanebound", "chaos-court", "corebreaker",
     "packworks", "numberworks", "outbreak-atlas", "mycelium-yard", "bell-diver",

@@ -16,6 +16,24 @@
     "updated": "2026-11-10"
   },
   {
+    "id": "bloodbound-story",
+    "title": "Bloodbound: Story Mode",
+    "description": "43-chapter interactive dark-fantasy RPG with painted art, 32 learnable skills across 8 families, combat synergies, and ~300 hours of post-story missions and Paragon progression.",
+    "icon": "🩸",
+    "genre": "Story RPG",
+    "color": "#a8324a",
+    "url": "games/bloodbound-story/index.html",
+    "group": "Your games",
+    "controls": "Click choices & skills · Arrows/Tab navigate · Enter confirm · Esc menu",
+    "type": "bundled",
+    "internet": false,
+    "multiplayer": "Single player",
+    "credits": "credits.html#bloodbound-story",
+    "thumbnail": "art/curated/bloodbound-story.jpg",
+    "thumbnailAlt": "Bloodbound: Story Mode cover illustration",
+    "updated": "2026-12-18"
+  },
+  {
     "id": "autumn-drift",
     "title": "Autumn Drift",
     "description": "Pick leaves by hand, earn garden milestones and work up to rakes and collectors across 5,000 generated areas.",

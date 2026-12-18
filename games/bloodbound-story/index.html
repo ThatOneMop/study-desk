@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<script src="../../bridge.js"></script>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Bloodbound: Story Mode</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: #0d0d14;
+	overflow: hidden;
+	touch-action: none;
+	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #0d0d14;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: center;
+	padding-bottom: 7%;
+	visibility: hidden;
+}
+
+#status-splash {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.72;
+	pointer-events: none;
+}
+
+#status-panel {
+	position: relative;
+	z-index: 2;
+	width: min(520px, 84vw);
+	background: rgba(13, 13, 20, 0.84);
+	border: 1px solid rgba(255, 77, 106, 0.4);
+	border-radius: 12px;
+	padding: 16px 20px;
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+	text-align: center;
+}
+
+#status-title {
+	font-size: 1.15rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	color: #ff6b84;
+	margin-bottom: 6px;
+}
+
+#status-label {
+	font-size: 0.9rem;
+	color: #d6d4e6;
+	margin-bottom: 10px;
+}
+
+#status-progress {
+	display: none;
+	width: 100%;
+	height: 12px;
+	accent-color: #ff4d6a;
+}
+
+#status-notice {
+	display: none;
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #f0e6e8;
+	line-height: 1.35;
+	margin-top: 10px;
+	padding: 0.85rem;
+	text-align: center;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+		<link rel="apple-touch-icon" href="index.apple-touch-icon.png" />
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" src="splash.jpg" alt="Bloodbound: Story Mode">
+			<div id="status-panel">
+				<div id="status-title">BLOODBOUND: STORY MODE</div>
+				<div id="status-label">Preparing assets…</div>
+				<progress id="status-progress"></progress>
+				<div id="status-notice"></div>
+			</div>
+		</div>
+
+		<script>
+(function () {
+	const PCK_PARTS = [
+		'index.pck.part00',
+		'index.pck.part01',
+		'index.pck.part02',
+		'index.pck.part03',
+		'index.pck.part04',
+	];
+	const PCK_TOTAL_BYTES = 211537844;
+	const nativeFetch = window.fetch.bind(window);
+
+	function isMainPckRequest(input) {
+		const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+		if (!url) return false;
+		const clean = url.split('?')[0].split('#')[0];
+		return clean === 'index.pck' || clean.endsWith('/index.pck');
+	}
+
+	window.fetch = function (input, init) {
+		if (!isMainPckRequest(input)) {
+			return nativeFetch(input, init);
+		}
+		// Start fetching all parts in parallel for fast HTTP/2 download,
+		// and stream them sequentially so Godot sees one seamless index.pck.
+		const partPromises = PCK_PARTS.map((part) => nativeFetch(part, init));
+		const stream = new ReadableStream({
+			async start(controller) {
+				try {
+					for (let i = 0; i < partPromises.length; i++) {
+						const res = await partPromises[i];
+						if (!res.ok) {
+							throw new Error('Failed loading ' + PCK_PARTS[i] + ' (HTTP ' + res.status + ')');
+						}
+						if (res.body && res.body.getReader) {
+							const reader = res.body.getReader();
+							while (true) {
+								const { done, value } = await reader.read();
+								if (done) break;
+								controller.enqueue(value);
+							}
+						} else {
+							const buf = await res.arrayBuffer();
+							controller.enqueue(new Uint8Array(buf));
+						}
+					}
+					controller.close();
+				} catch (err) {
+					controller.error(err);
+				}
+			},
+		});
+		return Promise.resolve(new Response(stream, {
+			status: 200,
+			statusText: 'OK',
+			headers: {
+				'Content-Type': 'application/octet-stream',
+				'Content-Length': String(PCK_TOTAL_BYTES),
+			},
+		}));
+	};
+}());
+		</script>
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":211537844,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+	const statusLabel = document.getElementById('status-label');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		statusLabel.textContent = 'Could not start Bloodbound: Story Mode';
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+		displayFailureNotice(missingMsg + missing.join('\n'));
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+					const curMB = (current / 1048576).toFixed(1);
+					const totMB = (total / 1048576).toFixed(1);
+					const pct = Math.min(100, Math.round((current / total) * 100));
+					statusLabel.textContent = 'Loading game data… ' + curMB + ' / ' + totMB + ' MB (' + pct + '%)';
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
